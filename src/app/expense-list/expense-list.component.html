@@ -1,0 +1,61 @@
+<div class="flex justify-end mb-4">
+  <button (click)="openExpenseForm()" class="bg-blue-600 text-white px-4 py-2 rounded">Add Expense</button>
+</div>
+
+<!-- List -->
+<div *ngIf="(expenses$ | async) as expenses; else noExpenses">
+  <div *ngIf="expenses.length > 0; else noExpenses">
+    <div class="grid grid-cols-5 gap-4 bg-orange-500 text-white p-3 rounded">
+      <div>Account</div><div>Category</div><div>Expense</div><div>Amount</div><div>Action</div>
+    </div>
+
+    <div class="bg-white shadow p-4 rounded mt-2">
+      <div *ngFor="let expense of expenses; let i = index" class="grid grid-cols-5 gap-4 items-center py-2 border-b">
+        <div>{{ expense.account }}</div>
+        <div>{{ expense.category }}</div>
+        <div>{{ expense.name }}</div>
+        <div class="text-red-500">- ₹ {{ expense.amount }}</div>
+        <div><button (click)="deleteExpense(i)" class="text-sm text-red-600">Delete</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #noExpenses>
+  <div class="text-center py-20">
+    <p class="text-gray-500">No expenses yet. Click Add Expense to create one.</p>
+  </div>
+</ng-template>
+
+<!-- Form -->
+<div *ngIf="isFormVisible" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="bg-white p-6 rounded shadow-md w-full max-w-lg">
+    <h3 class="text-lg font-bold mb-4">Add Expense</h3>
+    <form #expenseForm="ngForm" (ngSubmit)="addExpense(expenseForm)">
+      <div class="mb-3">
+        <label class="block font-medium">Expense Name</label>
+        <input name="name" [(ngModel)]="newExpense.name" class="border p-2 w-full rounded" required />
+      </div>
+      <div class="mb-3">
+        <label class="block font-medium">Amount</label>
+        <input name="amount" type="number" [(ngModel)]="newExpense.amount" class="border p-2 w-full rounded" required />
+      </div>
+      <div class="mb-3">
+        <label class="block font-medium">Category</label>
+        <select name="category" [(ngModel)]="newExpense.category" class="border p-2 w-full rounded" required>
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="block font-medium">Account</label>
+        <select name="account" [(ngModel)]="newExpense.account" class="border p-2 w-full rounded" required>
+          <option *ngFor="let a of accounts" [value]="a">{{ a }}</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" (click)="closeExpenseForm()" class="px-4 py-2 bg-red-600 text-white rounded">Cancel</button>
+        <button type="submit" [disabled]="expenseForm.invalid" class="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
